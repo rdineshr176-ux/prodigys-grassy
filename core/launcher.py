@@ -2,6 +2,7 @@ from __future__ import annotations
 import os, shutil, subprocess, sys
 from pathlib import Path
 from datetime import datetime
+from getpass import getpass
 
 ROOT=Path(__file__).resolve().parents[1]
 DB=ROOT/"DBMS"/"experiments"
@@ -9,28 +10,23 @@ NET=ROOT/"NETWORK_PROGRAMMING"/"experiments"
 LOG=ROOT/"logs"
 CFG=ROOT/"config"/"local.env"
 G="\033[92m"; C="\033[96m"; Y="\033[93m"; R="\033[91m"; Z="\033[0m"
-
 DBMS=[
-"Create database objects and DDL",
-"Insert / Delete / Update / Alter / Views",
-"Complex queries and nested queries",
-"Integrity constraints","SQL joins","ER model and normalization",
-"Procedures and cursors","PL/SQL conditions and loops",
-"PL/SQL exception handling","Functions and triggers",
-"Payroll schema and database connectivity"]
+"Create database objects and DDL","Insert / Delete / Update / Alter / Views",
+"Complex queries and nested queries","Integrity constraints","SQL joins",
+"ER model and normalization","Procedures and cursors","PL/SQL conditions and loops",
+"PL/SQL exception handling","Functions and triggers","Payroll schema and database connectivity"]
 NETWORK=[
-"Basic network commands","HTTP web client using TCP",
-"TCP echo client/server and chat","UDP date-time server/client",
-"ARP / RARP","TCP Reno congestion control","TCP / UDP performance",
-"Distance Vector and Link State routing","Wireshark protocol headers (PCAP)",
-"Malicious traffic analysis (offline PCAP)"]
+"Basic network commands","HTTP web client using TCP","TCP echo client/server and chat",
+"UDP date-time server/client","ARP / RARP","TCP Reno congestion control",
+"TCP / UDP performance","Distance Vector and Link State routing",
+"Wireshark protocol headers (PCAP)","Malicious traffic analysis (offline PCAP)"]
 
 def say(s,color=G): print(color+s+Z)
 def config():
     CFG.parent.mkdir(exist_ok=True)
     if not CFG.exists():
-        CFG.write_text("ORACLE_USER=SYSTEM\nORACLE_PASSWORD=oracle\nORACLE_CONNECT_SUFFIX=\n",encoding="utf-8")
-        say("[PRIVATE] Created config/local.env with your lab defaults.",Y)
+        CFG.write_text("ORACLE_USER=SYSTEM\nORACLE_PASSWORD=\nORACLE_CONNECT_SUFFIX=\n",encoding="utf-8")
+        say("[PRIVATE] Created blank config/local.env. Run SETUP.bat to save Oracle credentials.",Y)
     d={}
     for line in CFG.read_text(encoding="utf-8").splitlines():
         line=line.strip()
@@ -80,11 +76,22 @@ def run(command,logname):
 def choose_db(n):
     exe=shutil.which("sqlplus")
     if not exe:
-        say("[MISSING] SQL*Plus is not in PATH. Oracle experiments need SQL*Plus.",R); input("Enter..."); return
-    d=config(); connect=d.get("ORACLE_USER","SYSTEM")+"/"+d.get("ORACLE_PASSWORD","oracle")+d.get("ORACLE_CONNECT_SUFFIX","")
+        say("[MISSING] SQL*Plus is not in PATH. Oracle experiments need SQL*Plus.",R)
+        input("Press Enter..."); return
+    d=config(); user=d.get("ORACLE_USER","SYSTEM")
+    password=d.get("ORACLE_PASSWORD","")
+    if not password:
+        password=getpass(f"Oracle password for {user}: ")
+        if password:
+            lines=CFG.read_text(encoding="utf-8").splitlines()
+            lines=[line for line in lines if not line.startswith("ORACLE_PASSWORD=")]
+            lines.append("ORACLE_PASSWORD="+password)
+            CFG.write_text("\n".join(lines)+"\n",encoding="utf-8")
+    if not password:
+        say("[CANCELLED] No Oracle password provided.",Y); input("Press Enter..."); return
+    connect=user+"/"+password+d.get("ORACLE_CONNECT_SUFFIX","")
     path=DB/f"exp{n:02}.sql"
     run([exe,"-L",connect,"@"+str(path)],f"dbms_exp{n:02}.log")
-    say("Credential note: read from ignored config/local.env, never stored in Git.",Y)
     input("\nPress Enter...")
 def choose_net(n):
     path=NET/f"exp{n:02}.py"
@@ -100,8 +107,7 @@ def logs():
     LOG.mkdir(exist_ok=True)
     items=sorted(LOG.glob("*.log"),key=lambda p:p.stat().st_mtime,reverse=True)
     for p in items[:20]: print(p.name,datetime.fromtimestamp(p.stat().st_mtime))
-    name=input("Filename to open (Enter to return): ").strip()
-    p=LOG/name
+    name=input("Filename to open (Enter to return): ").strip(); p=LOG/name
     if name and p.is_file() and p.parent==LOG:
         os.startfile(p) if os.name=="nt" else subprocess.run(["less",str(p)])
 def main():
