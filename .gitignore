@@ -1,0 +1,12 @@
+config/local.env
+__pycache__/
+*.py[cod]
+logs/*
+!logs/.gitkeep
+outputs/*
+!outputs/.gitkeep
+inputs/private/*
+*.pcap
+*.pcapng
+*.tr
+*.nam
