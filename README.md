@@ -14,12 +14,38 @@
 
 Built around the two supplied laboratory manuals. The networking programs use Python's standard library wherever practical. Oracle SQL*Plus, Wireshark and NS-2 are used only where an experiment genuinely needs them.
 
+## Get it from a firewall-restricted lab PC using Command Prompt
+
+This repository is public, so GitHub does **not** need your GitHub username/password to download it. A ZIP download through curl is a source snapshot, not a Git clone with commit history.
+
+**Direct download (no Git required):**
+
+```cmd
+curl.exe -L --fail --retry 2 -o prodigys-grassy-main.zip https://github.com/rdineshr176-ux/prodigys-grassy/archive/refs/heads/main.zip
+tar -xf prodigys-grassy-main.zip
+cd prodigys-grassy-main
+SETUP.bat
+RUN_LABS.bat
+```
+
+Or double-click `DOWNLOAD_WITH_CURL.bat`. It can ask for your approved lab proxy URL and proxy username; curl requests the proxy password interactively. The password is not written to the batch file.
+
+If your institution has a proxy, use only the address and credentials issued by the lab administrator. Example manual command:
+
+```cmd
+curl.exe --proxy http://proxy-host:port --proxy-user YOUR_PROXY_USERNAME -L --fail -o prodigys-grassy-main.zip https://github.com/rdineshr176-ux/prodigys-grassy/archive/refs/heads/main.zip
+```
+
+Replace the proxy host, port and username with the approved values. When the proxy challenges for a password, enter it in curl's prompt. If the network blocks GitHub, ask the lab administrator to allow the approved GitHub domains or provide an approved internal mirror. Do not disable the firewall, use credential-sharing workarounds, or add `-k/--insecure` to ignore TLS certificate errors.
+
+If the credentials you have are for **Oracle Database**, they are not GitHub or proxy credentials. The Oracle login is entered during SETUP.bat and used only for SQL*Plus.
+
 ## Launch on Windows
 
 1. Install Python 3 and make sure the py launcher works in Command Prompt.
 2. Have Oracle Database and SQL*Plus installed/configured for DBMS experiments.
-3. Clone this repo and open its folder.
-4. Double-click SETUP.bat once. It asks for the Oracle username/password and saves them in ignored config/local.env.
+3. Download/extract this repo or clone it with Git where permitted.
+4. Double-click SETUP.bat once. It asks for Oracle username/password and saves them in ignored config/local.env.
 5. Double-click RUN_LABS.bat to open the branded terminal menu.
 
 ```bat
@@ -31,12 +57,24 @@ RUN_LABS.bat
 
 The local credentials file is excluded from Git. Do not share or commit config/local.env. If your Oracle service needs a connection descriptor, SETUP lets you enter an optional suffix such as @localhost:1521/XEPDB1.
 
+## Animated terminal
+
+The startup has a green ASCII boot sequence, growing-seed frames, spinner, progress animation, status messages and a tiny terminal-rain flourish. It uses Python and ANSI terminal rendering; no animation package is installed.
+
+- Normal launch: `RUN_LABS.bat`
+- Skip this launch's intro: `RUN_LABS.bat --skip-animation`
+- Persistent animation preference: Main menu → `[5] ANIMATION SETTINGS`
+- Press `S` during the intro to skip it immediately.
+
+Animation preferences are local in config/preferences.env and are ignored by Git.
+
 ## Main menu
 
 - DBMS: 11 SQL / PL-SQL experiments.
 - Network Programming: 10 command-line experiments.
 - Environment check: detects Python, SQL*Plus, Wireshark/tshark, Git and WSL.
 - Logs: execution logs are saved under logs/; generated files go to outputs/.
+- Animation settings: turn startup effects on/off or preview them.
 
 ## DBMS experiments
 
@@ -78,21 +116,6 @@ The regular Python networking scripts use only the Python standard library. No p
 
 No script automatically scans arbitrary hosts or changes your network configuration. Perform packet analysis only on captures you own or are authorized to inspect. Experiment 01 avoids disruptive actions such as DHCP release/renew, route edits and interface shutdown.
 
-## Repository layout
-
-```text
-prodigys-grassy/
-├── RUN_LABS.bat
-├── SETUP.bat
-├── PUBLISH_TO_GITHUB.bat
-├── core/                       # terminal launcher and local setup
-├── config/                     # local.env is ignored by Git
-├── DBMS/experiments/            # SQL*Plus scripts 01–11
-└── NETWORK_PROGRAMMING/
-    ├── experiments/             # Python scripts 01–10 + PCAP reader
-    └── optional_ns2/             # TCL and AWK samples
-```
-
 ## Chat experiment note
 
 For a two-terminal chat test, start the menu and choose Experiment 03, then choose chat server. In a second Command Prompt opened at the repository folder, run:
@@ -106,6 +129,7 @@ py -3 NETWORK_PROGRAMMING\experiments\exp03.py --chat-client
 - sqlplus is not recognized: add the Oracle SQL*Plus bin directory to PATH, then reopen Command Prompt.
 - Oracle login fails: check the Oracle service/listener and the connect suffix in config/local.env.
 - Python launcher missing: install Python 3 and enable the Windows Python Launcher.
+- GitHub download blocked: ask the lab administrator for the approved proxy or an internal GitHub mirror.
 - PCAPNG is not supported by the built-in reader: export/convert it to classic PCAP using Wireshark.
 
 ## Disclaimer

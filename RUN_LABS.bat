@@ -10,6 +10,7 @@ if errorlevel 1 (
  pause
  exit /b 1
 )
-py -3 core\launcher.py
+rem Add --skip-animation to this command to bypass the animated intro.
+py -3 core\launcher.py %*
 if errorlevel 1 pause
 endlocal

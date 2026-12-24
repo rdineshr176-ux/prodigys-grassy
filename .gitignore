@@ -1,4 +1,5 @@
 config/local.env
+config/preferences.env
 __pycache__/
 *.py[cod]
 logs/*
